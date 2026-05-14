@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard — VulnBank</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div class="nav-brand">🏦 VulnBank</div>
+    <div class="nav-links">
+      <!-- VULNERABILITY: Username rendered UNESCAPED. XSS payload in username executes here. -->
+      <!-- FIX Phase 2: Switch to escaped tags for HTML escaping -->
+      Logged in as: <strong><%- user.username %></strong>
+      &nbsp;&nbsp;
+      <a href="/logout" class="btn btn-sm btn-danger">Logout</a>
+    </div>
+  </nav>
+
+  <main class="container">
+
+    <!-- ACCOUNT SUMMARY CARD -->
+    <div class="summary-card">
+      <div class="summary-left">
+        <div class="account-label">Account Holder</div>
+        <!-- VULNERABILITY: Username rendered UNESCAPED — Stored XSS if username contains script tag -->
+        <div class="account-name"><%- user.username %></div>
+        <div class="account-email"><%= user.email || 'No email provided' %></div>
+        <div class="account-id">Account ID: #<%= user.id %></div>
+      </div>
+      <div class="summary-right">
+        <div class="balance-label">Current Balance</div>
+        <div class="balance-amount">$<%= (user.balance || 0).toFixed(2) %></div>
+        <div class="balance-note">VulnBank Savings Account</div>
+      </div>
+    </div>
+
+    <!-- TRANSACTION FORMS -->
+    <div class="forms-grid">
+
+      <!-- DEPOSIT FORM -->
+      <div class="form-card">
+        <h2>💰 Deposit</h2>
+        <form action="/deposit" method="POST">
+          <div class="form-group">
+            <label for="deposit-amount">Amount ($)</label>
+            <!-- VULNERABILITY: No min/max/type validation on this input -->
+            <input type="text" id="deposit-amount" name="amount" placeholder="e.g. 500 or -500" required />
+          </div>
+          <button type="submit" class="btn btn-success btn-full">Deposit</button>
+        </form>
+      </div>
+
+      <!-- WITHDRAW FORM -->
+      <div class="form-card">
+        <h2>🏧 Withdraw</h2>
+        <form action="/withdraw" method="POST">
+          <div class="form-group">
+            <label for="withdraw-amount">Amount ($)</label>
+            <!-- VULNERABILITY: No check against available balance -->
+            <input type="text" id="withdraw-amount" name="amount" placeholder="e.g. 200 or -200" required />
+          </div>
+          <button type="submit" class="btn btn-warning btn-full">Withdraw</button>
+        </form>
+      </div>
+
+      <!-- TRANSFER FORM — SQL Injection + Stored XSS attack point -->
+      <div class="form-card form-card-wide">
+        <h2>↔️ Transfer Money</h2>
+        <form action="/transfer" method="POST">
+          <div class="form-group">
+            <label for="recipient">Recipient Username</label>
+            <!-- ATTACK POINT (SQL Injection): try  ' OR '1'='1' --  here -->
+            <input type="text" id="recipient" name="recipient" placeholder="Enter username" required />
+          </div>
+          <div class="form-group">
+            <label for="transfer-amount">Amount ($)</label>
+            <input type="text" id="transfer-amount" name="amount" placeholder="e.g. 100 or -100" required />
+          </div>
+          <div class="form-group">
+            <label for="description">Description</label>
+            <!-- ATTACK POINT (Stored XSS): try  <script>alert('XSS')</script>  here -->
+            <input
+              type="text"
+              id="description"
+              name="description"
+              placeholder="e.g. Rent payment  (or try an XSS payload)"
+            />
+          </div>
+          <button type="submit" class="btn btn-primary btn-full">Transfer</button>
+        </form>
+      </div>
+
+    </div>
+
+    <!-- TRANSACTION HISTORY
+         ATTACK POINT - STORED XSS:
+         The description column below uses unescaped output tags.
+         Any script tag stored via the Transfer form will execute here.
+         FIX Phase 2: Use escaped output to prevent XSS.
+    -->
+    <div class="history-card">
+      <h2>📋 Transaction History</h2>
+      <% if (transactions.length === 0) { %>
+        <p class="no-transactions">No transactions yet. Make a deposit or transfer to get started.</p>
+      <% } else { %>
+        <table class="transaction-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Type</th>
+              <th>Amount</th>
+              <th>Description</th>
+              <th>Date</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% transactions.forEach(function(tx, index) { %>
+              <tr class="<%= tx.type.includes('Out') ? 'tx-out' : tx.type.includes('In') ? 'tx-in' : tx.type === 'Deposit' ? 'tx-deposit' : 'tx-withdraw' %>">
+                <td><%= index + 1 %></td>
+                <td><span class="tx-type-badge"><%= tx.type %></span></td>
+                <td class="tx-amount">
+                  <%= (tx.type === 'Transfer Out' || tx.type === 'Withdrawal') ? '-' : '+' %>$<%= parseFloat(tx.amount).toFixed(2) %>
+                </td>
+                <td class="tx-description">
+                  <%- tx.description %>
+                </td>
+                <td class="tx-date"><%= new Date(tx.created_at).toLocaleString() %></td>
+              </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      <% } %>
+    </div>
+
+  </main>
+
+  <footer class="footer">
+    &copy; 2026 VulnBank. All rights reserved.
+  </footer>
+
+</body>
+</html>

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= title || 'VulnBank' %></title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+
+  <nav class="navbar">
+    <div class="nav-brand">🏦 VulnBank</div>
+    <% if (typeof user !== 'undefined' && user) { %>
+      <div class="nav-links">
+        <%- user.username %>
+        <a href="/logout" class="btn btn-sm btn-danger">Logout</a>
+      </div>
+    <% } else { %>
+      <div class="nav-links">
+        <a href="/login">Login</a>
+        <a href="/signup">Sign Up</a>
+      </div>
+    <% } %>
+  </nav>
+
+  <main class="container">
+    <%- body %>
+  </main>
+
+  <footer class="footer">
+    &copy; 2026 VulnBank. All rights reserved.
+  </footer>
+
+</body>
+</html>

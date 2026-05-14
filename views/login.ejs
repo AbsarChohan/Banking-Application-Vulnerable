@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login — VulnBank</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+
+  <nav class="navbar">
+    <div class="nav-brand">🏦 VulnBank</div>
+    <div class="nav-links">
+      <a href="/login">Login</a>
+      <a href="/signup">Sign Up</a>
+    </div>
+  </nav>
+
+  <main class="container">
+    <div class="auth-card">
+      <h1>Login to VulnBank</h1>
+      <p class="subtitle">Enter your credentials to access your account.</p>
+
+      <% if (error) { %>
+        <div class="alert alert-error"><%= error %></div>
+      <% } %>
+
+      <form action="/login" method="POST" class="form">
+        <div class="form-group">
+          <label for="username">Username</label>
+          <!-- VULNERABILITY: Input is not sanitized before being used in SQL query -->
+          <input
+            type="text"
+            id="username"
+            name="username"
+            placeholder="Enter username"
+            autocomplete="off"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password</label>
+          <!-- VULNERABILITY: Password compared to plain-text stored in DB -->
+          <input
+            type="password"
+            id="password"
+            name="password"
+            placeholder="Enter password"
+            required
+          />
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-full">Login</button>
+      </form>
+
+      <p class="auth-link">Don't have an account? <a href="/signup">Sign Up</a></p>
+    </div>
+  </main>
+
+  <footer class="footer">
+    &copy; 2026 VulnBank. All rights reserved.
+  </footer>
+
+</body>
+</html>

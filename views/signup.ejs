@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign Up — VulnBank</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+
+  <nav class="navbar">
+    <div class="nav-brand">🏦 VulnBank</div>
+    <div class="nav-links">
+      <a href="/login">Login</a>
+      <a href="/signup">Sign Up</a>
+    </div>
+  </nav>
+
+  <main class="container">
+    <div class="auth-card">
+      <h1>Create an Account</h1>
+      <p class="subtitle">Register to start banking with VulnBank.</p>
+
+      <% if (error) { %>
+        <div class="alert alert-error"><%= error %></div>
+      <% } %>
+
+      <form action="/signup" method="POST" class="form">
+        <div class="form-group">
+          <label for="username">Username</label>
+          <!-- VULNERABILITY: No sanitization — XSS payload in username will be stored and rendered -->
+          <input
+            type="text"
+            id="username"
+            name="username"
+            placeholder="Choose a username"
+            autocomplete="off"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="email">Email</label>
+          <!-- VULNERABILITY: No email format validation -->
+          <input
+            type="text"
+            id="email"
+            name="email"
+            placeholder="Enter email (optional)"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password</label>
+          <!-- VULNERABILITY: No password strength requirement; stored as plain text -->
+          <input
+            type="password"
+            id="password"
+            name="password"
+            placeholder="Choose a password"
+            required
+          />
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-full">Create Account</button>
+      </form>
+
+      <p class="auth-link">Already have an account? <a href="/login">Login</a></p>
+    </div>
+  </main>
+
+  <footer class="footer">
+    &copy; 2026 VulnBank. All rights reserved.
+  </footer>
+
+</body>
+</html>
